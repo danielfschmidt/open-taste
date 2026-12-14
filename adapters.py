@@ -41,8 +41,10 @@ def from_tastebook(profile, subject):
             entry = {"work": work}
             if row.get(field):
                 entry[field] = row[field]
+                if field == "why":
+                    entry["why_provenance"] = {"origin": "unknown", "source": "Tastebook"}
             curated[section].append(entry)
-    document = {"version": "0.1", "subject": subject, "works": list(works.values()),
+    document = {"version": "0.2", "subject": subject, "works": list(works.values()),
                 "profile": curated}
     validate(document)
     return document
@@ -130,7 +132,7 @@ def from_marshall(cards, subject, session, messages=(), ratings=(), outcomes=())
         if outcome.get("note"):
             event["note"] = outcome["note"]
         experiences.append(event)
-    document = {"version": "0.1", "subject": subject, "works": list(works.values()),
+    document = {"version": "0.2", "subject": subject, "works": list(works.values()),
                 "history": {"recommendations": list(by_card.values()), "experiences": experiences}}
     validate(document)
     return document

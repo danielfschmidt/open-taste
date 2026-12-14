@@ -1,5 +1,5 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "subject": "jules",
   "works": [
     {
@@ -18,7 +18,11 @@
       "id": "w3",
       "title": "Night Platform",
       "medium": "movie",
-      "creator": "Sam Lin"
+      "creator": "Sam Lin",
+      "year": 2018,
+      "external_ids": {
+        "example.films": "nf-2018-004"
+      }
     },
     {
       "id": "w4",
@@ -45,11 +49,25 @@
     "favorites": [
       {
         "work": "w3",
-        "why": "A single glance changes everything."
+        "why": "A single glance changes everything.",
+        "why_provenance": {
+          "origin": "stated",
+          "source": "Jules’s journal"
+        },
+        "extensions": {
+          "example.reader": {
+            "featured": true
+          }
+        }
       },
       {
         "work": "w6",
-        "why": "I hear the room between the notes."
+        "why": "I hear the room between the notes.",
+        "why_provenance": {
+          "origin": "inferred",
+          "source": "Example Reader",
+          "review": "confirmed"
+        }
       }
     ],
     "radar": [
@@ -62,7 +80,8 @@
       {
         "text": "I like silence when I can sense what someone is holding back.",
         "origin": "inferred",
-        "confirmed": true
+        "review": "confirmed",
+        "source": "Example Reader"
       }
     ]
   },
@@ -82,9 +101,21 @@
             "familiarity": "unseen",
             "interest": "very_interested",
             "complete": true,
-            "note": "The quiet setting sounds perfect."
+            "note": "The quiet setting sounds perfect.",
+            "context": {
+              "mood": "reflective"
+            }
           }
-        ]
+        ],
+        "context": {
+          "activity": "movie night",
+          "company": "alone"
+        },
+        "extensions": {
+          "example.reader": {
+            "strategy": "explore"
+          }
+        }
       },
       {
         "id": "r2",
@@ -160,7 +191,11 @@
         "at": "2026-06-10T20:00:00Z",
         "progress": "finished",
         "opinion": "disliked",
-        "note": "Beautifully quiet, but there was nothing between the characters."
+        "note": "Beautifully quiet, but there was nothing between the characters.",
+        "context": {
+          "occasion": "weeknight",
+          "available_time": "two hours"
+        }
       }
     ],
     "patterns": [
@@ -181,7 +216,12 @@
                 "record": "e2",
                 "stance": "challenges"
               }
-            ]
+            ],
+            "source": "Example Reader",
+            "context": {
+              "activity": "watching films",
+              "description": "Quiet dramas with a small cast."
+            }
           },
           {
             "text": "I like silence when I can sense what someone is holding back.",
@@ -197,7 +237,12 @@
                 "stance": "supports",
                 "note": "The missing interpersonal tension mattered."
               }
-            ]
+            ],
+            "source": "Example Reader",
+            "context": {
+              "activity": "watching films",
+              "description": "Quiet dramas with a small cast."
+            }
           }
         ]
       }

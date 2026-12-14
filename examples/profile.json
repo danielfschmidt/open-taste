@@ -1,5 +1,5 @@
 {
-  "version": "0.1",
+  "version": "0.2",
   "subject": "jules",
   "works": [
     {
@@ -12,7 +12,11 @@
       "id": "w3",
       "title": "Night Platform",
       "medium": "movie",
-      "creator": "Sam Lin"
+      "creator": "Sam Lin",
+      "year": 2018,
+      "external_ids": {
+        "example.films": "nf-2018-004"
+      }
     },
     {
       "id": "w6",
@@ -27,11 +31,20 @@
     "favorites": [
       {
         "work": "w3",
-        "why": "A single glance changes everything."
+        "why": "A single glance changes everything.",
+        "why_provenance": {
+          "origin": "stated",
+          "source": "Jules’s journal"
+        }
       },
       {
         "work": "w6",
-        "why": "I hear the room between the notes."
+        "why": "I hear the room between the notes.",
+        "why_provenance": {
+          "origin": "inferred",
+          "source": "Example Reader",
+          "review": "confirmed"
+        }
       }
     ],
     "radar": [
@@ -44,7 +57,8 @@
       {
         "text": "I like silence when I can sense what someone is holding back.",
         "origin": "inferred",
-        "confirmed": true
+        "review": "confirmed",
+        "source": "Example Reader"
       }
     ]
   }

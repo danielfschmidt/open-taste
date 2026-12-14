@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Taste 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "subject",
+    "works"
+  ],
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "subject": { "$ref": "#/$defs/id" },
+    "works": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/work" }
+    },
+    "profile": { "$ref": "#/$defs/profile" },
+    "history": { "$ref": "#/$defs/history" }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "profile"
+      ]
+    },
+    {
+      "required": [
+        "history"
+      ]
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}$"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "medium"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "medium": { "$ref": "#/$defs/text" },
+        "creator": { "$ref": "#/$defs/text" },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/?#@\\s]+(?:[/?#]|$)"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "favorites",
+        "radar"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "favorites": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/favorite" }
+        },
+        "radar": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/interest" }
+        },
+        "patterns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/statement" }
+        }
+      }
+    },
+    "favorite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work"
+      ],
+      "properties": {
+        "work": { "$ref": "#/$defs/id" },
+        "why": { "$ref": "#/$defs/text" }
+      }
+    },
+    "interest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work"
+      ],
+      "properties": {
+        "work": { "$ref": "#/$defs/id" },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "origin"
+      ],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "origin": {
+          "enum": [
+            "self",
+            "inferred"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recommendations",
+        "experiences"
+      ],
+      "properties": {
+        "recommendations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/recommendation" }
+        },
+        "experiences": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/experience" }
+        },
+        "patterns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pattern" }
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "session",
+        "work",
+        "responses"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/text" },
+        "session": { "$ref": "#/$defs/id" },
+        "work": { "$ref": "#/$defs/id" },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pitch": { "$ref": "#/$defs/text" },
+        "via": { "$ref": "#/$defs/text" },
+        "responses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/response" }
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "familiarity",
+        "complete"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "familiarity": {
+          "enum": [
+            "seen",
+            "unseen",
+            "unsure",
+            "unanswered"
+          ]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "opinion": { "$ref": "#/$defs/opinion" },
+        "interest": {
+          "enum": [
+            "very_interested",
+            "maybe",
+            "not_interested"
+          ]
+        },
+        "note": { "$ref": "#/$defs/text" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "familiarity": {
+                "const": "seen"
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "complete": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "opinion"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "opinion"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "familiarity": {
+                "const": "unseen"
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "complete": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "interest"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "interest"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "complete": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "familiarity": {
+                "enum": [
+                  "seen",
+                  "unseen"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "opinion": {
+      "enum": [
+        "loved",
+        "liked",
+        "okay",
+        "disliked",
+        "dont_remember"
+      ]
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "work"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "work": { "$ref": "#/$defs/id" },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recommendation": { "$ref": "#/$defs/id" },
+        "progress": {
+          "enum": [
+            "started",
+            "finished",
+            "stopped"
+          ]
+        },
+        "opinion": { "$ref": "#/$defs/opinion" },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    },
+    "pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "versions"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "versions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/revision" },
+          "minItems": 1
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "origin",
+        "review"
+      ],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "origin": {
+          "enum": [
+            "self",
+            "inferred"
+          ]
+        },
+        "review": {
+          "enum": [
+            "unreviewed",
+            "confirmed",
+            "needs_refinement",
+            "dismissed"
+          ]
+        },
+        "context": { "$ref": "#/$defs/text" },
+        "correction": { "$ref": "#/$defs/text" },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record",
+        "stance"
+      ],
+      "properties": {
+        "record": { "$ref": "#/$defs/id" },
+        "stance": {
+          "enum": [
+            "supports",
+            "challenges"
+          ]
+        },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

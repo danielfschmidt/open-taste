@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from adapters import from_marshall, from_tastebook, tastebook_fields
-from open_taste import SCHEMA, VALIDATOR, profile_only, score, validate
+from open_taste import SCHEMA, VALIDATOR, profile_only, score, upgrade, validate
 
 
 def example(name):
@@ -44,6 +44,90 @@ class Conformance(unittest.TestCase):
         self.history["experiences"].clear()
         self.history["patterns"].clear()
         self.assertEqual(score(self.document)["sessions"][0], result)
+
+    def test_legacy_upgrade_preserves_meaning_and_scores(self):
+        old = {
+            "version": "0.1", "subject": "reader",
+            "works": [{"id": "w", "title": "A", "medium": "book"}],
+            "profile": {
+                "name": "Reader", "favorites": [{"work": "w", "why": "Quiet."}], "radar": [],
+                "patterns": [{"text": "Quiet stories", "origin": "self", "confirmed": True}],
+            },
+            "history": {
+                "experiences": [],
+                "recommendations": [{
+                    "id": "r", "source": "app", "session": "s", "work": "w",
+                    "responses": [{"familiarity": "seen", "opinion": "loved", "complete": True}],
+                }],
+                "patterns": [{"id": "p", "versions": [{
+                    "text": "Quiet stories", "origin": "inferred", "review": "confirmed",
+                    "context": "After work",
+                }]}],
+            },
+        }
+        new = upgrade(old)
+        self.assertEqual(old["version"], "0.1")
+        self.assertEqual(profile_only(old)["profile"], old["profile"])
+        self.assertEqual(new["version"], "0.2")
+        self.assertEqual(new["profile"]["patterns"][0],
+                         {"text": "Quiet stories", "origin": "stated", "review": "confirmed"})
+        self.assertEqual(new["profile"]["favorites"][0]["why_provenance"]["origin"], "unknown")
+        revision = new["history"]["patterns"][0]["versions"][0]
+        self.assertEqual(revision["context"], {"description": "After work"})
+        self.assertEqual(revision["origin"], "inferred")
+        self.assertEqual(score(old), score(new))
+        old["works"][0]["year"] = 2022
+        with self.assertRaises(ValueError):
+            validate(old)
+
+    def test_extensions_round_trip_and_share_by_exact_path(self):
+        before = score(self.document)
+        payload = {"nested": [False, None, {"extensions": {"private": 1}}]}
+        self.document["extensions"] = {"demo": payload}
+        self.document["works"][1]["extensions"] = {"demo": payload}
+        self.document["profile"]["patterns"][0]["context"] = {"extensions": {"demo": payload}}
+        self.document["profile"]["favorites"][0]["why_provenance"]["extensions"] = {"demo": payload}
+        self.recs[0]["responses"][0]["extensions"] = {"demo": {"complete": False}}
+        copy = upgrade(self.document)
+        self.assertEqual(copy, self.document)
+        self.assertEqual(score(copy), before)
+        self.assertEqual(profile_only(copy), example("profile"))
+        shared = profile_only(copy, include_extensions=["/works/1/extensions/demo"])
+        expected = example("profile")
+        expected["works"][0]["extensions"] = {"demo": payload}
+        self.assertEqual(shared, expected)
+        shared["works"][0]["extensions"]["demo"].clear()
+        self.assertTrue(copy["works"][1]["extensions"]["demo"])
+        for path in ["/history/recommendations/0/extensions/example.reader",
+                     "/works/0/extensions/demo", "/extensions/missing"]:
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                profile_only(copy, include_extensions=[path])
+
+    def test_extension_and_catalog_constraints(self):
+        work = self.document["works"][0]
+        for key, value in [("year", 0), ("year", "2024"), ("external_ids", {"catalog": 12}),
+                           ("external_ids", {"catalog": ""}), ("extensions", {"bad key": {}}),
+                           ("extensions", {"demo": 1}), ("unexpected", True)]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                work[key] = value
+                validate(self.document)
+            del work[key]
+        work.update(year=2024, external_ids={"local.books": "00017"})
+        self.assertEqual(upgrade(self.document)["works"][0]["external_ids"]["local.books"], "00017")
+
+    def test_provenance_and_context_constraints(self):
+        statement = self.document["profile"]["patterns"][0]
+        statement["context"] = {"occasion": "after work", "custom_dimension": "night"}
+        for origin in ("stated", "observed", "derived", "inferred", "unknown"):
+            statement["origin"] = origin
+            self.assertEqual(profile_only(self.document)["profile"]["patterns"][0], statement)
+        statement["context"]["mood"] = 0.3
+        with self.assertRaises(ValueError):
+            validate(self.document)
+        del statement["context"]
+        del self.document["profile"]["favorites"][0]["why"]
+        with self.assertRaises(ValueError):
+            validate(self.document)
 
     def test_incomplete_and_unsure(self):
         cards = [card(1), card(2, "unsure"), card(3, "yes"),

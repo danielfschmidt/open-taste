@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Open Taste 0.1",
+  "title": "Open Taste 0.2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,7 @@
   ],
   "properties": {
     "version": {
-      "const": "0.1"
+      "const": "0.2"
     },
     "subject": { "$ref": "#/$defs/id" },
     "works": {
@@ -18,7 +18,8 @@
       "items": { "$ref": "#/$defs/work" }
     },
     "profile": { "$ref": "#/$defs/profile" },
-    "history": { "$ref": "#/$defs/history" }
+    "history": { "$ref": "#/$defs/history" },
+    "extensions": { "$ref": "#/$defs/extensions" }
   },
   "anyOf": [
     {
@@ -58,7 +59,14 @@
           "type": "string",
           "format": "uri",
           "pattern": "^https://[^/?#@\\s]+(?:[/?#]|$)"
-        }
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "external_ids": { "$ref": "#/$defs/externalIds" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "profile": {
@@ -87,7 +95,8 @@
         "patterns": {
           "type": "array",
           "items": { "$ref": "#/$defs/statement" }
-        }
+        },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "favorite": {
@@ -98,7 +107,14 @@
       ],
       "properties": {
         "work": { "$ref": "#/$defs/id" },
-        "why": { "$ref": "#/$defs/text" }
+        "why": { "$ref": "#/$defs/text" },
+        "why_provenance": { "$ref": "#/$defs/whyProvenance" },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "dependentRequired": {
+        "why_provenance": [
+          "why"
+        ]
       }
     },
     "interest": {
@@ -109,7 +125,8 @@
       ],
       "properties": {
         "work": { "$ref": "#/$defs/id" },
-        "note": { "$ref": "#/$defs/text" }
+        "note": { "$ref": "#/$defs/text" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "statement": {
@@ -121,15 +138,11 @@
       ],
       "properties": {
         "text": { "$ref": "#/$defs/text" },
-        "origin": {
-          "enum": [
-            "self",
-            "inferred"
-          ]
-        },
-        "confirmed": {
-          "type": "boolean"
-        }
+        "origin": { "$ref": "#/$defs/origin" },
+        "source": { "$ref": "#/$defs/text" },
+        "review": { "$ref": "#/$defs/review" },
+        "context": { "$ref": "#/$defs/context" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "history": {
@@ -151,7 +164,8 @@
         "patterns": {
           "type": "array",
           "items": { "$ref": "#/$defs/pattern" }
-        }
+        },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "recommendation": {
@@ -178,7 +192,9 @@
         "responses": {
           "type": "array",
           "items": { "$ref": "#/$defs/response" }
-        }
+        },
+        "context": { "$ref": "#/$defs/context" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "response": {
@@ -212,7 +228,9 @@
             "not_interested"
           ]
         },
-        "note": { "$ref": "#/$defs/text" }
+        "note": { "$ref": "#/$defs/text" },
+        "context": { "$ref": "#/$defs/context" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       },
       "allOf": [
         {
@@ -328,7 +346,9 @@
           ]
         },
         "opinion": { "$ref": "#/$defs/opinion" },
-        "note": { "$ref": "#/$defs/text" }
+        "note": { "$ref": "#/$defs/text" },
+        "context": { "$ref": "#/$defs/context" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "pattern": {
@@ -344,7 +364,8 @@
           "type": "array",
           "items": { "$ref": "#/$defs/revision" },
           "minItems": 1
-        }
+        },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "revision": {
@@ -361,26 +382,16 @@
           "type": "string",
           "format": "date-time"
         },
-        "origin": {
-          "enum": [
-            "self",
-            "inferred"
-          ]
-        },
-        "review": {
-          "enum": [
-            "unreviewed",
-            "confirmed",
-            "needs_refinement",
-            "dismissed"
-          ]
-        },
-        "context": { "$ref": "#/$defs/text" },
+        "origin": { "$ref": "#/$defs/origin" },
+        "review": { "$ref": "#/$defs/review" },
+        "context": { "$ref": "#/$defs/context" },
         "correction": { "$ref": "#/$defs/text" },
         "evidence": {
           "type": "array",
           "items": { "$ref": "#/$defs/link" }
-        }
+        },
+        "source": { "$ref": "#/$defs/text" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
     },
     "link": {
@@ -398,8 +409,68 @@
             "challenges"
           ]
         },
-        "note": { "$ref": "#/$defs/text" }
+        "note": { "$ref": "#/$defs/text" },
+        "extensions": { "$ref": "#/$defs/extensions" }
       }
+    },
+    "origin": {
+      "enum": [
+        "stated",
+        "observed",
+        "inferred",
+        "derived",
+        "unknown"
+      ]
+    },
+    "review": {
+      "enum": [
+        "unreviewed",
+        "confirmed",
+        "needs_refinement",
+        "dismissed"
+      ]
+    },
+    "whyProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin"
+      ],
+      "properties": {
+        "origin": { "$ref": "#/$defs/origin" },
+        "source": { "$ref": "#/$defs/text" },
+        "review": { "$ref": "#/$defs/review" },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?:[.][a-z0-9_-]+)*$"
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/namespace" },
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "externalIds": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/namespace" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^\\S+$"
+      }
+    },
+    "context": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/namespace" },
+      "properties": {
+        "extensions": { "$ref": "#/$defs/extensions" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/text" }
     }
   }
 }

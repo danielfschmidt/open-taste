@@ -1,13 +1,17 @@
-"""Validate, project and score Open Taste 0.1 documents."""
+"""Validate, project and score Open Taste documents."""
 import argparse
 import json
-from collections import defaultdict
+from copy import deepcopy
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
 SCHEMA = json.loads(Path(__file__).with_name("open-taste.schema.json").read_text("utf-8"))
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+LEGACY_SCHEMA = Path(__file__).parent / "schemas" / "open-taste-0.1.schema.json"
+LEGACY_VALIDATOR = Draft202012Validator(
+    json.loads(LEGACY_SCHEMA.read_text("utf-8")), format_checker=FormatChecker()
+)
 
 
 def index_by_id(rows):
@@ -32,7 +36,9 @@ def profile_works(profile):
 
 
 def validate(document):
-    error = next(VALIDATOR.iter_errors(document), None)
+    legacy = isinstance(document, dict) and document.get("version") == "0.1"
+    validator = LEGACY_VALIDATOR if legacy else VALIDATOR
+    error = next(validator.iter_errors(document), None)
     if error:
         raise ValueError(f"{error.json_path}: {error.message}")
 
@@ -61,88 +67,106 @@ def validate(document):
                     raise ValueError(f"Unknown evidence: {link['record']}")
 
 
-def profile_only(document):
-    """Produce a candidate for review. Only carry works explicitly listed."""
+def upgrade(document):
+    """Return a private 0.2 copy. Keep unknown extension payloads intact."""
+    validate(document)
+    result = deepcopy(document)
+    if result["version"] == "0.2":
+        return result
+    result["version"] = "0.2"
+    profile = result.get("profile", {})
+    for favorite in profile.get("favorites", []):
+        if "why" in favorite:
+            favorite["why_provenance"] = {"origin": "unknown"}
+    for statement in profile.get("patterns", []):
+        if statement["origin"] == "self":
+            statement["origin"] = "stated"
+        statement["review"] = "confirmed" if statement.pop("confirmed", False) else "unreviewed"
+    for pattern in result.get("history", {}).get("patterns", []):
+        for revision in pattern["versions"]:
+            if revision["origin"] == "self":
+                revision["origin"] = "stated"
+            if "context" in revision:
+                revision["context"] = {"description": revision["context"]}
+    validate(result)
+    return result
+
+
+def profile_only(document, *, include_extensions=()):
+    """Select individual extension payloads by their exact path in the input."""
     validate(document)
     if "profile" not in document:
         raise ValueError("This document has no curated profile")
     keep = set(profile_works(document["profile"]))
-    return {
+    requested = set(include_extensions)
+
+    def project(value, path):
+        if isinstance(value, list):
+            return [project(item, f"{path}/{i}") for i, item in enumerate(value)]
+        if not isinstance(value, dict):
+            return value
+        result = {}
+        for key, child in value.items():
+            if key == "extensions" and isinstance(child, dict):
+                for namespace, payload in child.items():
+                    pointer = f"{path}/extensions/{namespace}"
+                    if pointer in requested:
+                        result.setdefault("extensions", {})[namespace] = deepcopy(payload)
+                        requested.remove(pointer)
+            else:
+                projected = project(child, f"{path}/{key}")
+                if key == "context" and projected == {}:
+                    continue
+                result[key] = projected
+        return result
+
+    candidate = {
         "version": document["version"],
         "subject": document["subject"],
-        "works": [work for work in document["works"] if work["id"] in keep],
+        "works": [],
         "profile": document["profile"],
     }
-
-
-def counts(responses):
-    complete = [r for r in responses if r.get("complete")]
-    rated = len(complete)
-    unknown = sum(r.get("familiarity") == "unsure" for r in responses)
-    hits = sum(r.get("interest") == "very_interested" for r in complete)
-    loved = sum(r.get("opinion") == "loved" for r in complete)
-    unseen = sum(r["familiarity"] == "unseen" for r in complete)
-
-    def metric(numerator):
-        return {"hits": numerator, "rated": rated, "rate": numerator / rated if rated else None}
-
-    return {
-        "presented": len(responses),
-        "rated": rated,
-        "pending": len(responses) - rated - unknown,
-        "unknown_status": unknown,
-        "discovery": metric(hits),
-        "appeal": metric(hits + loved),
-        "novelty": metric(unseen),
-    }
-
-
-def segment(responses):
-    complete = [r for r in responses if r.get("complete")]
-    return {"overall": counts(responses), "recent": counts(complete[-6:])}
+    if "extensions" in document:
+        candidate["extensions"] = document["extensions"]
+    result = project(candidate, "")
+    for i, work in enumerate(document["works"]):
+        if work["id"] in keep:
+            result["works"].append(project(work, f"/works/{i}"))
+    if requested:
+        raise ValueError(f"Extension unavailable for sharing: {sorted(requested)}")
+    validate(result)
+    return result
 
 
 def score(document):
-    validate(document)
-    if "history" not in document:
-        raise ValueError("Scoring requires a history")
-    works = index_by_id(document["works"])
-    sessions = defaultdict(dict)
-    for rec in document["history"]["recommendations"]:
-        work = works[rec["work"]]
-        key = (work["title"].strip().casefold(), work["medium"])
-        unique = sessions[rec["source"], rec["session"]]
-        # Move a repeat to its latest presentation position, even if still pending.
-        unique.pop(key, None)
-        unique[key] = rec["responses"][-1] if rec["responses"] else {}
+    from metrics import score_validated
 
-    results = []
-    for (source, session), unique in sessions.items():
-        by_medium = defaultdict(list)
-        for (_, medium), response in unique.items():
-            by_medium[medium].append(response)
-        results.append({
-            "source": source,
-            "session": session,
-            "overall": segment(list(unique.values())),
-            "by_media": {medium: segment(rows) for medium, rows in by_medium.items()},
-        })
-    return {"scoring": "marshall-0.1", "window": 6, "sessions": results}
+    validate(document)
+    return score_validated(document)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["validate", "profile", "score"])
+    parser.add_argument("action", choices=["validate", "upgrade", "profile", "score"])
     parser.add_argument("file", type=Path)
+    parser.add_argument("--include-extension", action="append", default=[], metavar="PATH",
+                        help="Include one extension in a profile by exact input path (repeatable)")
     args = parser.parse_args()
+    if args.include_extension and args.action != "profile":
+        parser.error("--include-extension requires the profile action")
     try:
         document = json.loads(args.file.read_text(encoding="utf-8"))
         if args.action == "validate":
             validate(document)
-            print("Valid Open Taste 0.1")
+            print("Valid Open Taste", document["version"])
+            return
+        if args.action == "profile":
+            output = profile_only(document, include_extensions=args.include_extension)
+        elif args.action == "upgrade":
+            output = upgrade(document)
         else:
-            output = score(document) if args.action == "score" else profile_only(document)
-            print(json.dumps(output, indent=2, ensure_ascii=False))
+            output = score(document)
+        print(json.dumps(output, indent=2, ensure_ascii=False))
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

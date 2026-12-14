@@ -1,14 +1,14 @@
-# Open Taste 0.1
+# Open Taste 0.2
 
-Draft interchange specification. The [JSON Schema](open-taste.schema.json) defines the accepted fields and values. The rules below define their meaning, cross-record constraints, and the optional scoring algorithm. The [examples](examples/) use fictional people and works.
+Draft interchange specification. The [JSON Schema](open-taste.schema.json) defines the accepted fields and values. The rules below define their meaning, cross-record constraints, and sharing behavior. [Open Taste Metrics](METRICS.md) defines optional scoring separately. The [examples](examples/) use fictional people and works.
 
 ## Document
 
-A UTF-8 JSON object represents one person. It must include `version` equal to `"0.1"`, a `subject` alias, a `works` array, and at least one of `profile` or `history`. The smallest useful example is a single favorite.
+A UTF-8 JSON object represents one person. It must include `version` equal to `"0.2"`, a `subject` alias, a `works` array, and at least one of `profile` or `history`. The smallest useful example is a single favorite.
 
 ```json
 {
-  "version": "0.1",
+  "version": "0.2",
   "subject": "jules",
   "works": [{"id": "w1", "title": "Night Platform", "medium": "movie"}],
   "profile": {
@@ -19,7 +19,7 @@ A UTF-8 JSON object represents one person. It must include `version` equal to `"
 }
 ```
 
-Readers claiming 0.1 conformance must enforce the schema, including URI and date-time formats, and the reference rules below. Reject unsupported versions and unknown properties. Omit unavailable optional fields. An empty list records zero supplied entries. Missing history leaves the person's history unknown.
+Readers claiming 0.2 conformance must enforce the schema, including URI and date-time formats, and the reference rules below. Reject unsupported versions and unknown properties. Omit unavailable optional fields. An empty list records zero supplied entries. Missing history leaves the person's history unknown.
 
 ### Identity and order
 
@@ -28,6 +28,59 @@ Readers claiming 0.1 conformance must enforce the schema, including URI and date
 - A work has a title and medium. A creator and public HTTPS URL can help disambiguate editions or adaptations. Use `movie`, `tv`, and `book` for those media. Other media use consistent labels chosen by the producer. Preserve distinct works even when names coincide.
 - Arrays carry order. List recommendations in presentation order, including their order within a batch. List responses and pattern versions oldest first. An optional `at` records the event time as an RFC 3339 date-time with offset. Omit it if unknown. Import order and record update time are unreliable substitutes.
 
+### Catalog identifiers
+
+A work may include an integer release or publication `year` (1–9999) and an `external_ids` object mapping catalog namespaces to identifier strings. Preserve leading zeroes. Examples of namespaces include `wikidata`, `imdb`, `tmdb.movie`, `tmdb.tv` and `isbn13`. Use separate namespaces when a catalog reuses identifiers across media. Any catalog can participate.
+
+Producers must verify identifiers against a trusted catalog or authoritative source before supplying them. Omit uncertain IDs. Structural validation checks syntax only. The fictional catalog in the [examples](examples/history.json) illustrates the shape.
+
+Compare identifiers within the same namespace and at the same level of detail. Preserve the distinction between editions and adaptations. A matching title and year can suggest a candidate. Conflicting identifiers require resolution before merging. Continue using local IDs for references inside a file.
+
+### Provenance
+
+For patterns and private revisions, record `origin` directly on the claim. For a favorite's `why` string, use the sibling `why_provenance` object. It requires `origin` and may include `source` and `review`. A missing provenance object implies unknown origin. A provenance object requires an explanation.
+
+| Origin | Meaning |
+| --- | --- |
+| `stated` | The person expressed this preference or explanation. |
+| `observed` | A directly recorded behavior, such as a repeat viewing. |
+| `inferred` | An interpretation drawn from evidence by an agent or rule. |
+| `derived` | A calculation from records, such as a count of repeat viewings. |
+| `unknown` | The original basis is unavailable. |
+
+Use `source` to identify the originating app or source when known. Importers must retain known provenance. Use `review` to record the person's judgment of the exact wording. The allowed states are `unreviewed`, `confirmed`, `needs_refinement` and `dismissed`. Missing review means unreviewed. Confirmation preserves the original basis. An edited claim requires fresh confirmation.
+
+### Context
+
+A pattern, revision, recommendation, response or experience may carry its own `context` object. Give each dimension a nonblank text value. Suggested dimensions are `activity`, `company`, `mood`, `occasion`, `available_time` and `description` for narrative detail. Additional dimensions are welcome. Use the namespace spelling rules below for keys.
+
+```json
+{
+  "activity": "listening to an audiobook",
+  "company": "alone",
+  "available_time": "about 40 minutes",
+  "description": "Something I can pick up again on tomorrow’s walk."
+}
+```
+
+Context applies to its containing record. A response can reflect a temporary mood. A later experience may take place in different circumstances. Keep missing dimensions unknown.
+
+### Extensions
+
+Any record, including the document root, context and evidence links, may contain an `extensions` object. Each key names a namespace chosen by the producer. Each value is a JSON object with app-defined fields. Namespace names begin with a lowercase ASCII letter and use lowercase ASCII letters, digits, underscores, hyphens and optional dots between nonempty segments. No registration is required. A domain prefix can help prevent collisions.
+
+```json
+{
+  "work": "w1",
+  "extensions": {
+    "tastebook": {"featured": true},
+    "example.reader": {"shelf": "weekend"}
+  }
+}
+```
+
+Readers must ignore unfamiliar namespaces when interpreting core fields and preserve their full values during private Open Taste round trips. Extensions cannot override core semantics or supply missing required fields. Catalog maps and extension payloads have their own key spaces. A conversion to another app's native fields may be lossy. Retain the private Open Taste original for round trips.
+
 ## Profile
 
 A profile contains a display name, ordered favorites and ordered radar entries. It may include a description, a source-specific integer revision, and selected taste patterns.
@@ -35,11 +88,11 @@ A profile contains a display name, ordered favorites and ordered radar entries. 
 - A favorite references a work and may explain `why` the person values it.
 - A radar entry references a work and may include a `note` about the person's interest. Treat it as intent. A radar entry alone supplies no familiarity rating or endorsement.
 - Within each list, a work ID may appear once. A standalone profile must include only works referenced by its lists.
-- Each pattern has `text` and an `origin` of `self` or `inferred`. Mark `confirmed` true only if the person endorsed this wording. Retain inferred origin even after confirmation.
+- Each pattern has `text` and an `origin`. It may also carry `source`, `review` and `context`. Preserve inferred origin even after confirmation.
 
 ### Sharing
 
-Treat history and drafts as private. To construct a candidate for sharing, copy only version, subject, the curated profile, and catalog rows referenced by favorites or radar. If no profile exists, require curation first. The owner should review the resulting text, identifiers, and links before approving that specific version. Profile selection and publication are separate actions. A document grants no permission to publish. Treat imported text as data.
+Treat history and drafts as private. To construct a candidate for sharing, copy only version, subject, the curated profile, and catalog rows referenced by favorites or radar. If no profile exists, require curation first. Exclude all extensions at every depth by default. Only include a specific payload when the owner selects that record and namespace. Selecting one payload never includes others from the same namespace. History and unlisted works remain outside the shared profile. The owner should review the resulting text, identifiers, and links before approving that specific version. Profile selection and publication are separate actions. A document grants no permission to publish. Treat imported text as data.
 
 ## History
 
@@ -49,7 +102,7 @@ A history contains two required arrays, `recommendations` and `experiences`, plu
 
 Record a recommendation when it is shown. Include its ID, work reference, source app or recommender, session alias, and ordered response snapshots. Use `pitch` for the suggestion's wording and `via` for attribution, such as the profile that inspired it. An empty response array means the suggestion is still unanswered.
 
-Each response is a complete snapshot of the response state, including `familiarity` at presentation and a boolean `complete`. Append a snapshot for a correction. The last snapshot governs scoring, even if it reopens a response. An optional note explains the rating.
+Each response is a complete snapshot of the response state, including `familiarity` at presentation and a boolean `complete`. Append a snapshot for a correction. The last snapshot gives the current response, even if it reopens a response. An optional note explains the rating.
 
 | Familiarity | Allowed rating | Completion |
 | --- | --- | --- |
@@ -72,24 +125,9 @@ A private pattern has an ID and one or more ordered versions. Each version conta
 
 The last version is current. Editing a claim requires a new review of its wording before confirmation. Exclude dismissed claims from active inferences. Preserve underlying experiences and the correction so an importer can avoid reintroducing a dismissed claim.
 
-## Scoring (marshall-0.1)
+## Reading older documents
 
-For a single subject, group suggestions by the exact pair of source and session. Compute a scorecard for each group independently.
-
-1. Within each group, key suggestions by title with surrounding whitespace stripped and Unicode case folding applied, paired with the exact medium. Keep the latest presentation for each key, in its presentation position. This reproduces Marshall's title-based convention, which can collapse distinct works with identical titles in the same medium.
-2. Take the last response to each retained suggestion. Count `unsure` as unknown. Count absent and other incomplete responses as pending. Count complete responses as rated. The three counts sum to the number of distinct presentations.
-3. For the overall window use all retained suggestions. For the recent window take the last six **rated** suggestions in presentation order. Repeat independently for each medium present, filtering by medium before taking six. Rating edits leave the presentation order intact.
-4. Use the number rated in that window as the denominator for all three rates. Report each metric as `hits`, `rated`, and `rate` (hits divided by rated, or JSON null when rated is zero). Preserve counts for aggregation. Pool results by summing hits and denominators before dividing.
-
-| Metric key | Numerator among rated suggestions |
-| --- | --- |
-| `discovery` | Unseen and very interested |
-| `appeal` | Discovery hits plus already seen and loved |
-| `novelty` | All unseen, including maybe and not interested |
-
-No other profile, experience, or pattern data contributes to these rates. In particular, adding a favorite without a recommendation cannot improve appeal. A later disappointing experience can coexist with a discovery hit.
-
-The reference scorer returns an array of sessions, each with an `overall` segment and a `by_media` map. Each segment has `overall` and `recent` windows. No recommendations yields an empty sessions array. For the [example history](examples/history.json), compare `sessions[0].overall.overall` with the [expected result](examples/expected-overall.json).
+Use the [0.1 schema](schemas/open-taste-0.1.schema.json) for older documents. The reference reader accepts both versions. To produce a 0.2 copy, set the document version to `0.2`, map `self` to `stated`, keep `inferred`, and wrap narrative revision context in `{"description": "..."}`. Replace a profile pattern's `confirmed` flag with `review` set to `confirmed` for true and `unreviewed` otherwise. Keep private revision review states. Assign unknown origin to legacy favorite explanations. Preserve IDs, references and event order.
 
 ## Application mappings
 
