@@ -1,0 +1,21 @@
+{
+  "presented": 5,
+  "rated": 4,
+  "pending": 1,
+  "unknown_status": 0,
+  "discovery": {
+    "hits": 1,
+    "rated": 4,
+    "rate": 0.25
+  },
+  "appeal": {
+    "hits": 2,
+    "rated": 4,
+    "rate": 0.5
+  },
+  "novelty": {
+    "hits": 2,
+    "rated": 4,
+    "rate": 0.5
+  }
+}

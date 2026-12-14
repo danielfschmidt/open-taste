@@ -1,0 +1,51 @@
+{
+  "version": "0.1",
+  "subject": "jules",
+  "works": [
+    {
+      "id": "w2",
+      "title": "Signal House",
+      "medium": "book",
+      "creator": "Ana Reed"
+    },
+    {
+      "id": "w3",
+      "title": "Night Platform",
+      "medium": "movie",
+      "creator": "Sam Lin"
+    },
+    {
+      "id": "w6",
+      "title": "A Distant Room",
+      "medium": "Album",
+      "creator": "Cedar Lane"
+    }
+  ],
+  "profile": {
+    "name": "Jules",
+    "description": "I love the tension of an unfinished conversation.",
+    "favorites": [
+      {
+        "work": "w3",
+        "why": "A single glance changes everything."
+      },
+      {
+        "work": "w6",
+        "why": "I hear the room between the notes."
+      }
+    ],
+    "radar": [
+      {
+        "work": "w2",
+        "note": "Curious about the lighthouse setting."
+      }
+    ],
+    "patterns": [
+      {
+        "text": "I like silence when I can sense what someone is holding back.",
+        "origin": "inferred",
+        "confirmed": true
+      }
+    ]
+  }
+}

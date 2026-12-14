@@ -1,0 +1,206 @@
+{
+  "version": "0.1",
+  "subject": "jules",
+  "works": [
+    {
+      "id": "w1",
+      "title": "The Last Ferry",
+      "medium": "movie",
+      "creator": "Nico Vale"
+    },
+    {
+      "id": "w2",
+      "title": "Signal House",
+      "medium": "book",
+      "creator": "Ana Reed"
+    },
+    {
+      "id": "w3",
+      "title": "Night Platform",
+      "medium": "movie",
+      "creator": "Sam Lin"
+    },
+    {
+      "id": "w4",
+      "title": "Foghorn",
+      "medium": "tv",
+      "creator": "Jo Lu"
+    },
+    {
+      "id": "w5",
+      "title": "Salt Lines",
+      "medium": "book",
+      "creator": "Mira Hill"
+    },
+    {
+      "id": "w6",
+      "title": "A Distant Room",
+      "medium": "Album",
+      "creator": "Cedar Lane"
+    }
+  ],
+  "profile": {
+    "name": "Jules",
+    "description": "I love the tension of an unfinished conversation.",
+    "favorites": [
+      {
+        "work": "w3",
+        "why": "A single glance changes everything."
+      },
+      {
+        "work": "w6",
+        "why": "I hear the room between the notes."
+      }
+    ],
+    "radar": [
+      {
+        "work": "w2",
+        "note": "Curious about the lighthouse setting."
+      }
+    ],
+    "patterns": [
+      {
+        "text": "I like silence when I can sense what someone is holding back.",
+        "origin": "inferred",
+        "confirmed": true
+      }
+    ]
+  },
+  "history": {
+    "recommendations": [
+      {
+        "id": "r1",
+        "source": "Example Reader",
+        "session": "summer",
+        "work": "w1",
+        "at": "2026-06-01T19:01:00Z",
+        "pitch": "Two strangers wait on a pier through a long, silent night.",
+        "via": "Alex’s favorites",
+        "responses": [
+          {
+            "at": "2026-06-01T19:03:00Z",
+            "familiarity": "unseen",
+            "interest": "very_interested",
+            "complete": true,
+            "note": "The quiet setting sounds perfect."
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "source": "Example Reader",
+        "session": "summer",
+        "work": "w2",
+        "at": "2026-06-01T19:04:00Z",
+        "responses": [
+          {
+            "at": "2026-06-01T19:05:00Z",
+            "familiarity": "unseen",
+            "interest": "very_interested",
+            "complete": true
+          },
+          {
+            "at": "2026-06-01T19:07:00Z",
+            "familiarity": "unseen",
+            "interest": "maybe",
+            "complete": true,
+            "note": "I picked the wrong button."
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "source": "Example Reader",
+        "session": "summer",
+        "work": "w3",
+        "at": "2026-06-01T19:09:00Z",
+        "responses": [
+          {
+            "at": "2026-06-01T19:12:00Z",
+            "familiarity": "seen",
+            "opinion": "loved",
+            "complete": true
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "source": "Example Reader",
+        "session": "summer",
+        "work": "w4",
+        "at": "2026-06-01T19:13:00Z",
+        "responses": [
+          {
+            "at": "2026-06-01T19:14:00Z",
+            "familiarity": "seen",
+            "opinion": "disliked",
+            "complete": true
+          }
+        ]
+      },
+      {
+        "id": "r5",
+        "source": "Example Reader",
+        "session": "summer",
+        "work": "w5",
+        "at": "2026-06-01T19:15:00Z",
+        "responses": []
+      }
+    ],
+    "experiences": [
+      {
+        "id": "e1",
+        "work": "w6",
+        "opinion": "loved"
+      },
+      {
+        "id": "e2",
+        "work": "w1",
+        "recommendation": "r1",
+        "at": "2026-06-10T20:00:00Z",
+        "progress": "finished",
+        "opinion": "disliked",
+        "note": "Beautifully quiet, but there was nothing between the characters."
+      }
+    ],
+    "patterns": [
+      {
+        "id": "p1",
+        "versions": [
+          {
+            "text": "Slow and quiet usually works for me.",
+            "origin": "inferred",
+            "review": "needs_refinement",
+            "correction": "The silence has to mean something.",
+            "evidence": [
+              {
+                "record": "r3",
+                "stance": "supports"
+              },
+              {
+                "record": "e2",
+                "stance": "challenges"
+              }
+            ]
+          },
+          {
+            "text": "I like silence when I can sense what someone is holding back.",
+            "origin": "inferred",
+            "review": "confirmed",
+            "evidence": [
+              {
+                "record": "r3",
+                "stance": "supports"
+              },
+              {
+                "record": "e2",
+                "stance": "supports",
+                "note": "The missing interpersonal tension mattered."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
