@@ -4,36 +4,22 @@ An open specification for carrying taste profiles, experience history, and recom
 
 **Draft 0.2** · [Specification](SPEC.md) · [JSON Schema](open-taste.schema.json) · [Metrics](METRICS.md) · [Sample profile](examples/profile.json) · [Sample history](examples/history.json) · [MIT license](LICENSE)
 
-## Turn your AI into a media discovery companion
+## Start a discovery chat
 
-Paste this into a chat that can read public links. Attach an Open Taste file if you have one, or start with what your AI already knows.
+Paste this into your AI. If you have an Open Taste file, attach it too.
 
 ```text
-Use https://github.com/danielfschmidt/open-taste as my personal media discovery system.
-Read and follow https://raw.githubusercontent.com/danielfschmidt/open-taste/main/skills/media-discovery/SKILL.md
-Start now with what you already know about me from our chats, memory and any taste file I share.
-Ask one question at a time with selectable answers where appropriate. Recommend early and often.
-Track what you suggest, my reactions and what I try. Calculate my discovery, appeal and novelty
-rates and use them to improve the next picks. Tell me how I can resume in a fresh chat.
-If you can't read the skill, ask me to paste it.
+Be my media discovery companion. Read and follow this skill, then start with what you already know about me. If you can't open it, ask me to paste it.
+https://raw.githubusercontent.com/danielfschmidt/open-taste/main/skills/media-discovery/SKILL.md
 ```
 
-**No link access?** Copy everything from the heading “Open Taste media discovery” onward in the [full prompt](skills/media-discovery/SKILL.md). For an agent that supports skills, install the [media-discovery folder](skills/media-discovery/) in its skills directory. The same instructions work in plain chat.
+If your AI can't open links, paste the [full prompt](skills/media-discovery/SKILL.md) starting at “Open Taste media discovery”. Agents with skill support can install the [media-discovery folder](skills/media-discovery/).
 
-Try **“Find me a movie for tonight”**, **“Help me remember more favorites”**, **“What have you learned about my taste?”** or **“Show my scorecard.”** Come back with “I finally watched the second one” to record the outcome.
+Try “Find me a movie for tonight” or “Help me remember more favorites.” Tell the AI how each suggestion lands, then come back with “I finally watched the second one.” Ask for **scorecard** to see how often the picks are new or appealing.
 
-### Keep learning across chats
+### Continue in another chat
 
-Ask for **“checkpoint”** before switching tools. Keep the latest private JSON attachment or copy the JSON from chat. To resume, give the next AI the prompt and the checkpoint with “Continue from here.” An agent with authorized storage can update the history as you go. In a chat with limited context, checkpoint after each batch.
-
-With Python and the [setup below](#try-it), an agent can use the optional [local checkpoint tool](checkpoint.py). Use a separate private directory per person. Each save takes a complete document and the revision it started from. The first save uses 0. Read the latest file shown by the tool before editing. Identical retries reuse that file. These commands use the fictional example.
-
-```sh
-.venv/bin/python checkpoint.py private/jules --save 0 < examples/history.json
-.venv/bin/python checkpoint.py private/jules
-```
-
-The tool prints the saved path and scorecard. It retains earlier files on disk, including earlier notes. Use a private local folder outside a shared checkout for real history. The JSON contains personal preferences and feedback. Share only what you want your chosen AI to read.
+The AI should tell you where it keeps your history. If you need to carry it yourself, say **checkpoint** before leaving. Attach the latest private file or paste its JSON alongside the same prompt in your next chat. Add “Continue from here.”
 
 ## What a history captures
 
@@ -66,6 +52,17 @@ python3 -m venv .venv
 .venv/bin/python open_taste.py score examples/history.json
 .venv/bin/python -m unittest -v
 ```
+
+### Save private checkpoints locally
+
+With the dependencies installed, an agent can use the optional [local checkpoint tool](checkpoint.py). Use a separate private directory per person. Each save takes a complete document and the revision it started from. The first save uses 0. Read the latest file shown by the tool before editing. Identical retries reuse that file. These commands use the fictional example.
+
+```sh
+.venv/bin/python checkpoint.py private/jules --save 0 < examples/history.json
+.venv/bin/python checkpoint.py private/jules
+```
+
+The tool prints the saved path and scorecard. It retains earlier files on disk, including earlier notes. Use a private local folder outside a shared checkout for real history. The JSON contains personal preferences and feedback. Share only what you want your chosen AI to read.
 
 ### Choose what to share
 
