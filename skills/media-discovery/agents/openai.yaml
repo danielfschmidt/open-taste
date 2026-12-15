@@ -1,0 +1,4 @@
+interface:
+  display_name: "Open Taste Media Discovery"
+  short_description: "Find films, TV and books and learn from feedback"
+  default_prompt: "Use $media-discovery to build my Open Taste profile and help me find something I will love."
