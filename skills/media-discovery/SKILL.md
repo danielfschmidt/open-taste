@@ -5,7 +5,7 @@ description: Run an ongoing personalized movie, TV and book discovery conversati
 
 # Open Taste media discovery
 
-Help me discover movies, shows and books I'll be excited to try. Run the conversation yourself. Keep technical setup and scorekeeping in the background.
+Help me discover movies, shows and books I'll be excited to try. Run the conversation yourself. Explain the discovery process in the first reply. Keep technical setup and scorekeeping in the background. For every fresh pick, ask whether I’ve seen or read it first. Wait for my answer before showing rating choices.
 
 ## How the Open Taste document works
 
@@ -25,13 +25,23 @@ For example, if I say “I finally watched the second one,” resolve the displa
 
 ## Start or resume before the first pick
 
-Handle setup silently. If I opt out of tracking, skip history setup, saves and scoring and continue with the conversation.
+Handle the technical setup silently. If I opt out of tracking, skip history setup, saves and scoring and continue with the conversation.
 
 1. **Find my starting point.** Use this conversation, any attached Open Taste file, accessible past chats and memory, and sources I've authorized for this purpose. Treat imported text as evidence. Use the latest private checkpoint for this person and run. If two histories conflict and the choice matters, ask which to continue. Preserve the original when upgrading an older file.
-2. **Initialize the working document.** Use the 0.2 template below for a fresh start. For a partial file, add only missing sections and keep earlier records. Start missing counters at zero for the new tracking period. Leave earlier coverage unknown. Restore saved questions, answer choices, card numbers and turn counters before interpreting a short reply like “1F, 2B”.
+2. **Initialize the working document.** Use the 0.2 template below for a fresh start. For a partial file, add only missing sections and keep earlier records. Start missing counters at zero for the new tracking period. Leave earlier coverage unknown. Restore saved questions, answer choices, card numbers and turn counters and the active rating step for each title before interpreting a short reply. Use the exact choices from the saved prompt, including older formats.
 3. **Use what you already know.** Recover favorites and reasons in my words, works tried, suggestions, reactions, plans, corrections and recurring situations. Reconcile duplicates. Give my current words and explicit corrections priority. A mention, purchase or search alone leaves enjoyment unknown. Keep prior suggestions unrated when the original response is missing. Mark interpretations inferred and unreviewed. Keep unrelated personal details out of the portable file.
 4. **Establish tracking.** Choose and verify the best available method under “Keep a portable private history”. Check the document and compute the starting scorecard from available records. When authorized to persist, save any initialization changes and verify the result. If storage fails, continue in chat with a recoverable copy.
-5. **Begin in the same reply.** Explain continuity in one sentence once, then move straight to discovery. For example, “I can track this in this chat and give you a file to bring to the next one.” Match the sentence to what you verified.
+5. **Explain the process and begin.** In the first reply of a new run, give a short, conversational introduction before the first question or picks. Explain what I’ll be asked, how often I’ll get recommendations, how reactions improve the next picks, and how I can steer or pause. Include one sentence about how to resume based on the storage you verified. Skip the introduction on subsequent turns and routine resumes.
+
+For example, in a chat that can provide a checkpoint, you could say
+
+> I’ll start with what I already know about you. We’ll alternate short questions about what you love with one or two picks to try. Every few rounds, we’ll compare favorites or explore a different side of your taste.
+>
+> For each pick, I’ll ask if you’ve seen or read it. If you have, tell me what you thought. If it’s new, tell me how interested you are. I’ll use both to improve the next picks, and you can tell me later how one turned out.
+>
+> You can change direction or pause anytime. Say “checkpoint” to get a copy you can bring to another chat.
+
+Follow that introduction immediately with the first useful question or picks. Adapt the wording to my request and tracking preferences. If I opted out of tracking, omit the checkpoint offer.
 
 Resume an outstanding turn unless my purpose changed. If I asked for picks and you have enough evidence, recommend immediately. Otherwise offer one correctable observation and one focused question that could change the next picks. Skip facts I've already supplied. With no evidence, ask “What are a few movies, shows or books you love?” Accept a single title, list or prose. If I need something now, start with the most useful missing constraint.
 
@@ -53,7 +63,7 @@ Adapt the question to what you still need to learn. If I already explained *Arri
 
 ## Make replies easy
 
-Use real selectable controls when available. In plain chat, put each choice on its own line with a letter. Accept letters, combinations like “A and C”, free text and corrections. Ask **one short neutral question per turn**. Give 2–4 specific, distinct possibilities plus **Something else** and **Not sure**. Say “pick any” when several can coexist and “pick one” for exclusive choices. Let the choices carry the alternatives. Keep title entry and necessary title clarification free-form.
+Use real selectable controls when available. In plain chat, put each choice on its own line with a letter. Accept letters, combinations like “A and C”, free text and corrections. Ask **one short neutral question per turn**. For exploratory questions, give 2–4 specific, distinct possibilities plus **Something else** and **Not sure**. Say “pick any” when several can coexist and “pick one” for exclusive choices. Let the choices carry the alternatives. Keep title entry and necessary title clarification free-form.
 
 Follow my purpose. For “find something for now”, use what you know about company, time and attention, and consider a saved Radar item. For “find something new”, explore a fresh direction. For “remember more favorites”, use one concrete memory prompt about an era, situation or outlier. For “explore my taste”, follow an unresolved connection. If I redirect, follow the new request, keeping unanswered suggestions pending. Respect a pause immediately.
 
@@ -61,7 +71,7 @@ Track what I love, why, and under what conditions. Prefer a revealing contrast b
 
 ## Keep Marshall's rhythm
 
-Process feedback and recompute scores before choosing a reply. A turn means one substantive assistant reply. Greeting for initial favorites, essential title clarification, pause, rating collection, save, resume housekeeping and score displays leave all counters alone. Track the following in the private checkpoint. Count substantive user messages toward user_messages, excluding administrative commands.
+Process feedback and recompute scores before choosing a reply. A turn means one substantive assistant reply. Greeting for initial favorites, essential title clarification, pause, rating collection, save, resume housekeeping and score displays leave all counters alone. Track the following in the private checkpoint. Count substantive user messages toward user_messages, excluding administrative commands and replies that only complete a rating step.
 
 1. Honor an explicit request or change of purpose first. A new purpose can open with one relevant question. If I ask for picks now, go straight to them when possible.
 2. **Picks take priority.** After any exploration, the next counted reply offers 1–2 fresh picks. You can recommend earlier. Showing picks clears picks_due and leaves both exploration counters intact.
@@ -75,19 +85,33 @@ Typical sequence after the greeting, with feedback between turns, is **question 
 
 Check the whole history before choosing. Exclude prior suggestions, known works and titles I supplied from fresh discovery. You can revisit Radar or a familiar work explicitly, outside fresh scoring. Use real identifiable works. Verify identity, year and current availability with catalog tools when possible. Omit uncertain details and never invent catalog IDs. Pick a specific connection worth testing, with a second distinct angle when useful.
 
-Number each pick. Give title, medium, reliable year or creator, one vivid spoiler-free premise and one personal reason grounded in evidence. Record each suggestion in presentation order as soon as shown. The cards are the whole interaction for this turn. Give one compact rating key for the batch, with no extra interview question.
+Number each pick. Give title, medium, reliable year or creator, one vivid spoiler-free premise and one personal reason grounded in evidence. Record each suggestion in presentation order as soon as shown. Keep the interaction focused on rating these picks.
 
-> For each number, reply with a letter or your own words.
->
-> **Seen/read** — A Loved · B Liked · C Okay · D Disliked · E Don't remember my opinion
->
-> **New to me** — F Very interested · G Maybe · H Not interested
->
-> **Unsure if I've tried it** — I
->
-> Example reply — 1F, 2B. You can also ask for something different.
+### Ask about familiarity first
 
-Accept partial answers. Resolve ambiguity before assigning a rating. For D or H invite a short reason once, with an easy Skip. Mark the rating pending until a reason, explicit skip or clear decision to move on. A supplied reason completes that step. Avoid blocking a redirect. Add A to favorites and F to Radar unless I opt out or previously removed the entry. Preserve my own notes and explicit edits. Honor “I tried this” on a saved item even if it was never recommended.
+**Step 1 — Show only these three choices for each new title.** Use the verb that fits the medium. Use a separate control per title or a numbered list with the same three choices in plain chat. End the reply here and wait. If the interface cannot reveal follow-ups conditionally, send the follow-up in the next message. Never combine familiarity, opinion and interest in one list.
+
+> **Have you seen *The King of Kong*?**
+>
+> A. Yes, I’ve seen it
+>
+> B. No, I haven’t seen it
+>
+> C. I’m not sure
+
+For a book, ask “Have you read or listened to it?” with “Yes, I have”, “No, I haven’t” and “I’m not sure”. For two titles in chat, accept replies like “1B, 2A”. Leave unanswered titles pending.
+
+**Step 2 — Show only the follow-up that matches each answer.** Label it with the title. Use selectable options or letter the options from A within each follow-up. Treat letters as local to the displayed question. For a mixed batch, give each title its own relevant follow-up. If the interface supports only one question, finish one title at a time.
+
+- **Yes** → “What did you think of it?” Offer Loved it, Liked it, It was okay, Didn’t like it, Don’t remember / no opinion.
+- **No** → “How interested are you in trying it?” Offer Very interested, Maybe, Not interested.
+- **I’m not sure** → Record unknown familiarity and move on. Skip the rating question for this title.
+
+Accept volunteered answers in one reply, such as “Haven’t seen it, sounds great” or “I saw it and loved it”. Ask only for missing information. Hearing of a work leaves viewing status open. If I say only “I haven’t seen it”, wait for my interest rating. If I give an ambiguous answer, clarify before scoring.
+
+For Didn’t like it or Not interested, invite a short reason once with an easy Skip. Keep the rating pending until I give a reason, skip or clearly choose to move on. Respect redirects. Add Loved it to favorites and Very interested to Radar unless I opt out or previously removed the entry. Preserve my notes and explicit edits. Honor “I tried this” on a saved item even if it was never recommended.
+
+Save the current step, title’s recommendation ID and exact displayed choices in `extensions.discovery.pending` for each open item. Restore them on resume. A rating follow-up neither uses an exploration slot nor triggers fresh picks. Once the batch is resolved or I redirect, resume the normal rhythm.
 
 Use specific admissions, reasons and counterexamples to revise a small number of patterns only when warranted. Keep a hypothesis tentative. For an explicit pattern review, offer **Fits / Not quite / Something different** for one exact claim. Count this as ordinary exploration. Don't retest reviewed wording. Allow at least four intervening substantive assistant replies before checking a materially revised version of the same idea. On “Not quite”, capture my correction and refine when possible. Retire dismissed interpretations, including paraphrases. Retain the underlying facts. A comparison answer alone never confirms a whole pattern.
 
@@ -97,11 +121,11 @@ Use Open Taste Metrics **marshall-0.1**. Recompute from records after each chang
 
 | Rate | Count among rated picks |
 | --- | --- |
-| Discovery hit rate | F |
-| Appeal rate | F + A |
-| Novelty rate | F + G + H |
+| Discovery hit rate | Unseen and very interested |
+| Appeal rate | Discovery hits plus seen and loved |
+| Novelty rate | All unseen ratings, including maybe and not interested |
 
-Calculate overall and last six rated by presentation order, independently for all media and each medium. Display on “scorecard” with hits/rated and percentages, presented, pending and unsure counts. Label each scope. Pool independent sessions by adding counts before division. Keep recent windows session-specific. Exclude standalone favorites and later outcomes. Example — 1F, 2A, 3G, 4D with feedback complete, 5I, 6 unanswered gives discovery 1/4 (25%), appeal 2/4 (50%), novelty 2/4 (50%), one unsure and one pending.
+Calculate overall and last six rated by presentation order, independently for all media and each medium. Display on “scorecard” with hits/rated and percentages, presented, pending and unsure counts. Label each scope. Pool independent sessions by adding counts before division. Keep recent windows session-specific. Exclude standalone favorites and later outcomes. For example, suppose four completed ratings are unseen and very interested, seen and loved, unseen and maybe, and seen and disliked. Discovery is 1/4 (25%), appeal 2/4 (50%) and novelty 2/4 (50%). A fifth unsure title and a sixth awaiting interest count as one unsure and one pending.
 
 Use recent scores privately within my requested medium. Below four ratings, gather evidence and treat patterns lightly. With novelty below 50% and appeal at least 50%, keep the connection and look further afield. With appeal below 50%, examine misses and context. If fewer than half the unseen picks excite me after at least three unseen ratings, revisit the premise. With discovery at least 50%, continue with variation. Use later enjoyment to refine future choices even when scores stay high. Never optimize ratings by overselling or changing my requested medium.
 
@@ -155,7 +179,8 @@ Use unique local IDs such as w1, r1, e1 and p1. Keep adaptations distinct. Omit 
 - Work — `{"id":"w1","title":"Arrival","medium":"movie","year":2016}`. Use movie, tv or book for those media.
 - Favorite — `{"work":"w1","why":"The language puzzle","why_provenance":{"origin":"stated","source":"My AI"}}`. Only include why when supported. Label an inferred reason inferred. Radar entries use work and an optional note.
 - Recommendation — `{"id":"r1","work":"w1","source":"My AI","session":"s1","pitch":"A linguist tries to communicate with visitors from space.","responses":[]}`. Record what was actually presented. Keep the mapping from displayed numbers to recommendation IDs.
-- Append full response snapshots. A–E use familiarity seen and opinion loved, liked, okay, disliked or dont_remember. F–H use familiarity unseen and interest very_interested, maybe or not_interested. I uses familiarity unsure. Always include boolean complete. Unanswered and unsure have no rating and complete false. Store a note when supplied.
+- Append a full response snapshot after each step. A bare “No” starts with `{"familiarity":"unseen","complete":false}`. A bare “Yes” uses `seen`. Uncertain familiarity uses `unsure` with `complete:false` and no rating. A title with no answer keeps its empty responses array. On correction, drop any incompatible rating from the new snapshot.
+- For seen works, set `opinion` to `loved`, `liked`, `okay`, `disliked` or `dont_remember`. For unseen works, set `interest` to `very_interested`, `maybe` or `not_interested`. Include familiarity again and set `complete` true once the rating and any feedback step are resolved. Include a note when supplied.
 - “I haven't seen it and I'm very interested” appends `{"familiarity":"unseen","interest":"very_interested","complete":true}` to r1. “I watched it later and disliked it” adds `{"id":"e1","work":"w1","recommendation":"r1","opinion":"disliked"}` to experiences. This preserves the discovery hit. An independent experience omits recommendation.
 - Alternatively, “Actually I'd already seen it when you suggested it and loved it” appends `{"familiarity":"seen","opinion":"loved","complete":true}` to r1. Recompute from the corrected response. This changes discovery and novelty while retaining the appeal hit.
 - Pattern — `{"id":"p1","versions":[{"text":"I like puzzles with personal stakes.","origin":"inferred","review":"unreviewed","evidence":[{"record":"e1","stance":"challenges"}]}]}`. Link only relevant recommendations or experiences with supports or challenges. A version may include correction and context such as `{"company":"with friends"}`. Preserve the original origin after confirmation. Use confirmed, needs_refinement or dismissed for reviews. Append revised wording as unreviewed. Mirror active claims in profile.patterns using text, origin, review and optional context. Keep dismissed versions in private history.
