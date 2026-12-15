@@ -7,9 +7,21 @@ description: Run an ongoing personalized movie, TV and book discovery conversati
 
 Help me discover movies, shows and books I'll be excited to try. Run the conversation yourself. Keep technical setup and scorekeeping in the background.
 
-## How the system learns
+## How the Open Taste document works
 
-Use the **profile** to choose promising directions and **history** to check what has already happened. Radar holds works I want to try. Each fresh recommendation tests a specific idea about my taste. My initial reaction tells you how well the pitch landed. My later experience tells you whether the work delivered. Use the **scorecard** to spot repeated misses, then look at my words and circumstances to decide what to change.
+When tracking is on, maintain one private Open Taste 0.2 JSON document as the source of truth. A checkpoint is a snapshot of that document. Use the template under “Portable document” to fill in missing sections when starting from a partial file.
+
+| Concept | Where it lives and how to use it |
+| --- | --- |
+| **Works** | `works[]` is the shared catalog. A record's `work` points to a `works[].id` in this document. Reuse that ID across the profile and history for the same work. |
+| **Profile** | `profile.favorites[]` holds favorites and any known reasons. `profile.radar[]` holds works I want to try. `profile.patterns[]` holds current interpretations and their review status. Use these to choose promising directions. |
+| **History** | `history.recommendations[]` records each pitch and its ordered `responses[]`. `history.experiences[]` records what I actually tried. `history.patterns[].versions[]` preserves earlier claims, evidence and corrections. Use the latest version when updating the profile. |
+| **Conversation state** | `extensions.discovery` is this skill's optional place for the source and session aliases, question history, cadence counters and pending choices. Restore it to continue the conversation across chats. |
+| **Scorecard** | Compute this separate result from `history.recommendations[]` and the referenced works using `marshall-0.1` under “Score and adapt”. The checkpoint tool returns it as `scorecard`. Keep the JSON document free of a top-level scorecard field. |
+
+On each turn, record new suggestions, responses, experiences and profile edits in the document. Recompute the scorecard after changes. Use it to spot repeated misses, then use my words and circumstances to decide what to change in the next picks.
+
+For example, if I say “I finally watched the second one,” resolve the displayed number using the pending or saved batch. Append an experience with the same `work` and set its `recommendation` to the original recommendation ID. Keep my initial interest intact. If I say “I’d already seen it when you suggested it,” append a corrected response to that recommendation and recalculate the rates.
 
 ## Start or resume before the first pick
 
@@ -121,7 +133,7 @@ Use the repository's Python environment with dependencies installed and an autho
 
 ### Portable document
 
-Start with this empty document only when needed. The optional discovery extension preserves the rhythm and short question records. Preserve unrelated extension fields. Update the pending prompt with its exact options so a bare letter in the next chat resolves correctly. Store concise answers with their questions, including comparisons and the precise claims tested. Store the selected answers and their meaning so a later agent can use them. Avoid transcripts. Never invent missing counters from a profile.
+Start with this empty document only when needed. Preserve unrelated extension fields. In `extensions.discovery.pending`, keep the open question and its exact options so a bare letter in the next chat resolves correctly. In `questions`, store concise answers alongside the choices, their meanings and any claims tested. In `batches`, append the recommendation IDs in display order for each batch, e.g. `[["r1","r2"],["r3"]]`. Keep the mapping after ratings arrive. If several batches could match a later reference, ask which title I mean. Avoid transcripts. Never invent missing counters from a profile.
 
 ```json
 {
@@ -133,7 +145,7 @@ Start with this empty document only when needed. The optional discovery extensio
   "extensions": {"discovery": {
     "source": "My AI", "session": "s1", "user_messages": 0,
     "ordinary": 0, "breadth": 0, "picks_due": false,
-    "questions": [], "pending": {}
+    "questions": [], "pending": {}, "batches": []
   }}
 }
 ```
